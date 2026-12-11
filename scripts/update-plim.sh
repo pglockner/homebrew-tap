@@ -5,18 +5,22 @@ set -euo pipefail
 
 version="${1:?usage: update-plim.sh VERSION}"
 version="${version#v}"
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a version: $version" >&2; exit 1; }
+if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+then
+  echo "not a version: ${version}" >&2
+  exit 1
+fi
 
 formula="$(cd "$(dirname "$0")/.." && pwd)/Formula/plim.rb"
-base="https://github.com/pglockner/plim/releases/download/v$version"
+base="https://github.com/pglockner/plim/releases/download/v${version}"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "${tmp:?}"' EXIT
-curl -fsSL --retry 3 -o "$tmp/sums" "$base/SHA256SUMS.txt"
+curl -fsSL --retry 3 -o "${tmp}/sums" "${base}/SHA256SUMS.txt"
 
 # Reads the checksums, then the formula. Each url line names its target, and
 # the sha256 line after it gets that file's checksum.
-awk -v version="$version" -v base="$base" '
+awk -v version="${version}" -v base="${base}" '
   NR == FNR { sha[$2] = $1; next }
   /^ *url "https:.*\.tar\.gz"/ {
     target = $0
@@ -28,7 +32,7 @@ awk -v version="$version" -v base="$base" '
   }
   /^ *sha256 "/ { sub(/"[^"]*"/, "\"" sha[file] "\"") }
   { print }
-' "$tmp/sums" "$formula" > "$tmp/plim.rb"
+' "${tmp}/sums" "${formula}" >"${tmp}/plim.rb"
 
-cat "$tmp/plim.rb" > "$formula"
-echo "Formula/plim.rb is at $version"
+cat "${tmp}/plim.rb" >"${formula}"
+echo "Formula/plim.rb is at ${version}"
