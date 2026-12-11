@@ -16,6 +16,7 @@ jobs:
       contents: write        # push the update branch and merge it
       pull-requests: write   # open the pull request
       actions: write         # start CI on the branch
+      statuses: write        # report CI's result on the pull request
     env:
       GH_TOKEN: ${{ github.token }}
       BRANCH: update-plim
@@ -68,6 +69,7 @@ jobs:
       # workflow's own token, so start it on the branch and wait for it.
       - name: Run CI on the branch
         if: steps.check.outputs.version
+        id: ci
         timeout-minutes: 30
         env:
           SHA: ${{ steps.push.outputs.sha }}
@@ -80,6 +82,24 @@ jobs:
               --json databaseId --jq '.[0].databaseId // empty')"
           done
           gh run watch "$run" --exit-status --interval 15
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+      # Branch protection doesn't count checks from a run started this way, but
+      # it does count commit statuses. Copy each CI job's result to one, under
+      # the same name. This step is only reached when CI passed.
+      - name: Report CI's result on the pull request
+        if: steps.check.outputs.version
+        env:
+          SHA: ${{ steps.push.outputs.sha }}
+          RUN: ${{ steps.ci.outputs.run }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs" \
+            --jq '.jobs[] | [.name, .conclusion, .html_url] | @tsv' |
+            while IFS=$'\t' read -r name conclusion url; do
+              gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent \
+                -f context="$name" -f state="$conclusion" -f target_url="$url"
+              echo "$name: $conclusion"
+            done
 
       - name: Merge
         if: steps.check.outputs.version
