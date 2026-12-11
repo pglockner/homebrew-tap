@@ -105,4 +105,4 @@ jobs:
         if: steps.check.outputs.version
         env:
           SHA: ${{ steps.push.outputs.sha }}
-        run: gh pr merge "$BRANCH" --squash --match-head-commit "$SHA"
+        run: gh pr merge "$BRANCH" --squash --delete-branch --match-head-commit "$SHA"
