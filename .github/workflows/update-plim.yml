@@ -1,0 +1,88 @@
+name: Update plim
+
+on:
+  schedule:
+    - cron: "23 13 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: update-plim
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # push the update branch and merge it
+      pull-requests: write   # open the pull request
+      actions: write         # start CI on the branch
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: update-plim
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Look for a newer release
+        id: check
+        run: |
+          latest="$(gh api repos/pglockner/plim/releases/latest --jq .tag_name)"
+          latest="${latest#v}"
+          current="$(sed -n 's|.*/releases/download/v\([0-9.]*\)/.*|\1|p' Formula/plim.rb | sort -u)"
+          echo "formula: $current, latest release: $latest"
+          newest="$(printf '%s\n' "$current" "$latest" | sort -V | tail -n 1)"
+          if [ "$newest" != "$current" ]; then
+            echo "version=$latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push the update to a branch
+        if: steps.check.outputs.version
+        id: push
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          scripts/update-plim.sh "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -am "plim $VERSION"
+          git push --force origin "$BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # An update that failed yesterday still has its pull request; reuse it.
+      - name: Open the pull request
+        if: steps.check.outputs.version
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          title="plim $VERSION"
+          body="https://github.com/pglockner/plim/releases/tag/v$VERSION"
+          if [ -n "$(gh pr list --head "$BRANCH" --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --title "$title" --body "$body"
+          else
+            gh pr create --head "$BRANCH" --base main --title "$title" --body "$body"
+          fi
+
+      # GitHub doesn't run CI by itself on a pull request opened with the
+      # workflow's own token, so start it on the branch and wait for it.
+      - name: Run CI on the branch
+        if: steps.check.outputs.version
+        timeout-minutes: 30
+        env:
+          SHA: ${{ steps.push.outputs.sha }}
+        run: |
+          gh workflow run ci.yml --ref "$BRANCH"
+          run=""
+          until [ -n "$run" ]; do
+            sleep 5
+            run="$(gh run list --workflow ci.yml --commit "$SHA" --event workflow_dispatch \
+              --json databaseId --jq '.[0].databaseId // empty')"
+          done
+          gh run watch "$run" --exit-status --interval 15
+
+      - name: Merge
+        if: steps.check.outputs.version
+        env:
+          SHA: ${{ steps.push.outputs.sha }}
+        run: gh pr merge "$BRANCH" --squash --match-head-commit "$SHA"

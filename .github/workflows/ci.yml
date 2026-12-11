@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # update-plim.yml starts CI this way on its own branch
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      # Checks out this repo and makes it the pglockner/tap tap.
+      - uses: Homebrew/actions/setup-homebrew@2026.12.07.1
+
+      # The release binaries use the system's ALSA library.
+      - name: Install ALSA
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libasound2t64
+
+      - run: brew style pglockner/tap
+      - run: brew audit --strict --tap pglockner/tap
+      - name: Install and test every formula
+        run: |
+          for file in Formula/*.rb; do
+            formula="pglockner/tap/$(basename "$file" .rb)"
+            brew install "$formula"
+            brew test "$formula"
+          done
