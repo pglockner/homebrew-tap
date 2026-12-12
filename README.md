@@ -9,8 +9,8 @@ This one holds my command-line tools, for macOS and Linux.
 
 Later, `brew upgrade` updates it along with everything else Homebrew installed.
 
-On Linux, plim needs glibc 2.39 or newer (Ubuntu 24.04, for example) and the
-ALSA library, which desktop systems already have (`libasound2t64` on Ubuntu).
+For what plim needs on Linux, see the prebuilt binaries in plim's own
+[Installation section](https://github.com/pglockner/plim#installation).
 
 ## How updates arrive
 
