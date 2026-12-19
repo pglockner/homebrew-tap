@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+# Otherwise every CI run counts as installs in Homebrew's public statistics.
+env:
+  HOMEBREW_NO_ANALYTICS: 1
+
 jobs:
   test:
     strategy:
