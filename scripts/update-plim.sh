@@ -24,11 +24,14 @@ then
   exit 1
 fi
 
-# Reads the checksums, then the formula. Each url line names its target, and
-# the sha256 line after it gets that file's checksum. Exactly 4 of each must
-# be rewritten.
-awk -v version="${version}" -v base="${base}" '
-  NR == FNR { sha[$2] = $1; next }
+# Reads the checksums (one "hash file" per line, each file once), then the
+# formula. Each url line names its target, and the next sha256 line gets that
+# file's checksum. Exactly 4 of each must be rewritten.
+LC_ALL=C awk -v version="${version}" -v base="${base}" '
+  NR == FNR {
+    if (NF != 2 || $2 in sha) { print "bad checksum file, line " FNR > "/dev/stderr"; failed = 1; exit 1 }
+    sha[$2] = $1; next
+  }
   /^ *url "https:.*\.tar\.gz"/ {
     target = $0
     sub(/.*\/plim-v[0-9.]+-/, "", target)
