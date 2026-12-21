@@ -34,3 +34,7 @@ pull request.
 3. Open a pull request. CI checks, installs and tests every formula.
 4. For daily updates, copy `scripts/update-plim.sh` and
    `.github/workflows/update-plim.yml` and change the names.
+
+## License
+
+[MIT](LICENSE), like plim.

@@ -22,7 +22,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       # Checks out this repo and makes it the pglockner/tap tap.
-      - uses: Homebrew/actions/setup-homebrew@2026.12.07.1
+      - uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # 2026.12.21.1
 
       # The release binaries use the system's ALSA library.
       - name: Install ALSA
