@@ -10,23 +10,23 @@ class Plim < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/pglockner/plim/releases/download/v0.5.2/plim-v0.5.2-aarch64-apple-darwin.tar.gz"
-      sha256 "793582fd729597fe9fe25bda452e6e9547b173afa08979d107223022c976decc"
+      url "https://github.com/pglockner/plim/releases/download/v0.5.3/plim-v0.5.3-aarch64-apple-darwin.tar.gz"
+      sha256 "17d8642619a8fe88963508853b70fe720be64998d9779fe87bc35d57d46855e3"
     end
     on_intel do
-      url "https://github.com/pglockner/plim/releases/download/v0.5.2/plim-v0.5.2-x86_64-apple-darwin.tar.gz"
-      sha256 "beff670fe8f16278c4f1570e847b131083bf9c270493058a68c50f3ceac4a1a0"
+      url "https://github.com/pglockner/plim/releases/download/v0.5.3/plim-v0.5.3-x86_64-apple-darwin.tar.gz"
+      sha256 "e28fbfc82d5fcc4ec5572c753dafcfb074326eee9b5ab1e6d080bdabee5d07b2"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/pglockner/plim/releases/download/v0.5.2/plim-v0.5.2-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "9df9928ecc2e56f4b5975019f2b1d8604530c56c1922df5b87d22f700569dce5"
+      url "https://github.com/pglockner/plim/releases/download/v0.5.3/plim-v0.5.3-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "fe5c9d8ef5c9abebc73af3b41e3b213e4a31c31b621240a08e5af6636639854a"
     end
     on_intel do
-      url "https://github.com/pglockner/plim/releases/download/v0.5.2/plim-v0.5.2-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "7961cc9037c30b2a08e87b8f915b82282d266fdacea372148ac8f132e7a33874"
+      url "https://github.com/pglockner/plim/releases/download/v0.5.3/plim-v0.5.3-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "e92bcbfd4e99d2520ab67222fd723cd4b36b5ff878898eb04ac30bd56b7c5bf0"
     end
   end
 
